@@ -295,7 +295,7 @@ User Function telaFusao()
 	@ 006, 050 CHECKBOX oExibeEncerradas VAR lExibeEncerradas PROMPT "Vis Encerradas?" SIZE 045, 015 OF oDlg COLORS 0, 16777215 PIXEL
 	@ 006, 100 SAY oSay1 PROMPT "Fusao?" SIZE 030, 007 OF oDlg COLORS 0, 16777215 PIXEL
 	@ 004, 130 MSGET oFiltroFusao VAR cFiltroFusao SIZE 050, 010 OF oDlg COLORS 0, 16777215 PIXEL
-	@ 004, 190 BUTTON oBtnSC2 PROMPT "Filtrar" SIZE 035, 012 OF oDlg PIXEL Action(Processa({||fUpdSC2(),"Atualizando programacao..."}),fUpdSH1())
+	@ 004, 190 BUTTON oBtnSC2 PROMPT "Filtrar" SIZE 035, 012 OF oDlg PIXEL Action(Processa({||fUpdSC2(),"Atualizando programacao..."}),fFiltrouSC2(),fUpdSH1())
 	@ 006, 230 SAY oSay2 PROMPT "Operacao:" SIZE 025, 007 OF oDlg COLORS 0, 16777215 PIXEL
 	@ 004, 260 MSGET oOperacao VAR cDescOper SIZE 035, 010 OF oDlg COLORS 0, 16777215 PIXEL READONLY
 	// @ 006, 280 SAY oCentro PROMPT 'FUSAO' SIZE 040, 010 OF oDlg COLORS 0, 16777215 PIXEL
