@@ -16,49 +16,7 @@
                Legenda:
                  Verde    -> Monitoramento Ativo     (ZA1_STATUS = "1")
                  Vermelho -> Monitoramento Suspenso  (ZA1_STATUS = "2")
-=====================================================================
-
-@type  User Function
-@since  27/11/2026
-@version 1.0
-
-=====================================================================
- DICIONÁRIO DE DADOS (criar via Configurador - SIGACFG)
-=====================================================================
- SX2
-   ZA1 - Monitoramento de Ligas - Cabeçalho   (Modo: Compartilhado/Exclusivo conforme empresa)
-   ZA2 - Monitoramento de Ligas - Itens
-
- SX3 - ZA1 (Cabeçalho)
-   Campo       Tipo Tam Título         Obrig. Observação
-   ZA1_FILIAL   C    *  Filial          -     Padrão filial
-   ZA1_NUM      C    6  Número          Sim   Visual (numeração GetSXENum feita no ModelDef, não usar Inic.Padrão no SX3)
-   ZA1_LIGA     C    5  Liga            Sim   Texto livre
-   ZA1_BITOLA   C    5  Bitola          Sim   Texto livre
-   ZA1_STATUS   C    1  Status          Sim   Combo: 1=Ativo;2=Suspenso  Inic.Padrão: "1" / Visual
-   ZA1_EMISSA   D    8  Dt. Inclusão    -     Inic.Padrão: dDataBase / Visual
-   ZA1_USER     C   25  Usuário         -     Inic.Padrão: cUserName / Visual
-   ZA1_VIGENC   D    8  Dt. Vigência    Sim   A partir desta data o job suspende o monitoramento
-                                              e não envia mais e-mail (inicializada no ModelDef
-                                              com data base + 7 dias; Browse = Sim)
-
- SX3 - ZA2 (Itens) - preenchida automaticamente, nunca editada pelo usuário
-   Campo       Tipo Tam Título         Obrig. Observação
-   ZA2_FILIAL   C    *  Filial          -     Padrão filial
-   ZA2_NUM      C    6  Número          Não   Relacionamento com ZA1_NUM (não usado no browse)
-   ZA2_ITEM     C    2  Item            Não   Sequencial preenchido pelo processo automático / Visual
-   ZA2_PROGRA   C   12  Programação     Não   Texto livre / Visual
-   ZA2_DATA     D    8  Data            Não   Visual
-   ZA2_STATUS   C   20  Status          -     Texto livre / Visual
-
- SIX (Índices)
-   ZA1 Ordem 1: ZA1_FILIAL+ZA1_NUM
-   ZA1 Ordem 2: ZA1_FILIAL+ZA1_LIGA+ZA1_BITOLA
-   ZA2 Ordem 1: ZA2_FILIAL+ZA2_NUM+ZA2_ITEM
-
- Menu: incluir a rotina U_MLMONLIG no módulo Módulos Metalex
-=====================================================================
-/*/
+=====================================================================/*/
 User Function MLMONLIG()
     Local oBrowse := FWMBrowse():New()
 

@@ -24,15 +24,8 @@
                     lista todos os itens, com as OPs novas destacadas.
 =====================================================================
 
- FASE DE TESTE
-   Executar pelo SmartClient informando como programa inicial: U_MLMONJOB
-   O ambiente é aberto com RpcSetEnv na empresa/filial abaixo
-   (constantes EMP_JOB / FIL_JOB). Depois, cadastrar no Schedule.
-
  PARÂMETRO (SX6)
    MV_XMONMAI  C  E-mails que recebem o aviso diário, separados por "|"
-                  Ex.: nicolas@email.com|fulano@email.com
-                  Se não existir ou estiver vazio, o e-mail não é enviado.
 
  PARÂMETROS DE E-MAIL USADOS (padrão Protheus)
    MV_RELSERV (servidor:porta), MV_RELACNT, MV_RELPSW, MV_RELFROM,
