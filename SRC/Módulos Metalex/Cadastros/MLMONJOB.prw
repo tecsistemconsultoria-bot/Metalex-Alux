@@ -4,7 +4,7 @@
 /*/{Protheus.doc} MLMONJOB
 =====================================================================
  Autor       : Vinicius
- Ultima Att  : 30/11/2026
+ Ultima Att  : 16/12/2026
  Consultoria : fixsystem
  Uso         : Metalex
  Tipo        : Job
@@ -17,7 +17,8 @@
                     suspende o monitoramento (ZA1_STATUS = "2") e não envia
                     mais e-mail.
                  2) Senão, busca as Ordens de Produção (SC2) cujo produto
-                    (SB1) tem a mesma Liga (B1_XGRLIGA) e Bitola (B1_XBITOLA),
+                    (SB1) tem a mesma Liga (B1_XGRLIGA), Bitola (B1_XBITOLA)
+                    e Variante (B1_XVARIAN),
                     emitidas a partir da data de inclusão do monitoramento,
                     e grava as que ainda não estão na grid (ZA2).
                  3) Só envia e-mail quando entrou OP nova na grid. O e-mail
@@ -107,7 +108,7 @@ Static Function MLProcessa()
             Loop
         EndIf
 
-        // 2) Grava na grid as OPs novas da Liga + Bitola
+        // 2) Grava na grid as OPs novas da Liga + Bitola + Variante
         //    (guarda o último item antes de gravar, para destacar as novas no e-mail)
         cUltAntes := MLUltItem(ZA1->ZA1_NUM)
         nNovas    := MLGravaOPs()
@@ -134,7 +135,7 @@ Static Function MLProcessa()
 Return Nil
 
 /*/{Protheus.doc} MLGravaOPs
-Busca as OPs da Liga + Bitola do monitoramento posicionado (ZA1)
+Busca as OPs da Liga + Bitola + Variante do monitoramento posicionado (ZA1)
 e grava na ZA2 as que ainda não existem. Retorna a quantidade gravada.
 /*/
 Static Function MLGravaOPs()
@@ -163,6 +164,7 @@ Static Function MLGravaOPs()
     cQuery += "   AND SC2.D_E_L_E_T_ = ' ' "
     cQuery += "   AND SB1.B1_XGRLIGA = '" + ZA1->ZA1_LIGA + "' "
     cQuery += "   AND SB1.B1_XBITOLA = " + cBitola + " "
+    cQuery += "   AND SB1.B1_XVARIAN = '" + ZA1->ZA1_VARIAN + "' "
     cQuery += "   AND NOT EXISTS ( SELECT 1 FROM " + RetSqlName("ZA2") + " ZA2 "
     cQuery += "                     WHERE ZA2.ZA2_FILIAL = '" + xFilial("ZA2") + "' "
     cQuery += "                       AND ZA2.ZA2_NUM    = '" + ZA1->ZA1_NUM + "' "
@@ -223,13 +225,14 @@ Os itens gravados nesta execução (ZA2_ITEM maior que cUltAntes) ficam destacados
 Static Function MLEnviaAviso(nNovas, cUltAntes)
     Local cPara    := MLDestinos()
     Local cAssunto := "Monitoramento de Ligas " + ZA1->ZA1_NUM + " - Liga " + AllTrim(ZA1->ZA1_LIGA) + ;
-                      " / Bitola " + AllTrim(ZA1->ZA1_BITOLA)
+                      " / Bitola " + AllTrim(ZA1->ZA1_BITOLA) + " / Variante " + AllTrim(ZA1->ZA1_VARIAN)
     Local cHtml    := ""
     Local aAreaZA2 := ZA2->(GetArea())
 
     cHtml := '<html><body style="font-family:Arial; font-size:12px;">'
     cHtml += '<h3>Monitoramento de Ligas ' + ZA1->ZA1_NUM + '</h3>'
     cHtml += '<p><b>Liga:</b> ' + AllTrim(ZA1->ZA1_LIGA) + ' &nbsp; <b>Bitola:</b> ' + AllTrim(ZA1->ZA1_BITOLA) + ;
+             ' &nbsp; <b>Variante:</b> ' + AllTrim(ZA1->ZA1_VARIAN) + ;
              ' &nbsp; <b>Incluído em:</b> ' + DToC(ZA1->ZA1_EMISSA) + ' &nbsp; <b>Vigência:</b> ' + DToC(ZA1->ZA1_VIGENC) + ;
              ' &nbsp; <b>Por:</b> ' + AllTrim(ZA1->ZA1_USER) + '</p>'
     cHtml += '<p>OPs novas: <b>' + cValToChar(nNovas) + '</b> (destacadas em amarelo)</p>'

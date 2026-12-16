@@ -4,7 +4,7 @@
 /*/{Protheus.doc} MLMONLIG
 =====================================================================
  Autor       : Vinicius
- Ultima Att  : 30/11/2026
+ Ultima Att  : 16/12/2026
  Consultoria : fixsystem
  Uso         : Metalex
  Tipo        : Tela (MVC)
@@ -62,9 +62,10 @@ Static Function ModelDef()
     oStruZA1:SetProperty("ZA1_EMISSA", MODEL_FIELD_WHEN, {|| .F. })
     oStruZA1:SetProperty("ZA1_USER"  , MODEL_FIELD_WHEN, {|| .F. })
 
-    // Liga e Bitola obrigatórios
+    // Liga, Bitola e Variante obrigatórios
     oStruZA1:SetProperty("ZA1_LIGA"  , MODEL_FIELD_OBRIGAT, .T.)
     oStruZA1:SetProperty("ZA1_BITOLA", MODEL_FIELD_OBRIGAT, .T.)
+    oStruZA1:SetProperty("ZA1_VARIAN", MODEL_FIELD_OBRIGAT, .T.)
 
     // Data de vigência: obrigatória, sugere data base + 7 dias (o usuário pode alterar)
     oStruZA1:SetProperty("ZA1_VIGENC", MODEL_FIELD_INIT   , {|| dDataBase + 7 })
@@ -150,7 +151,7 @@ Static Function MLVldAct(oModel)
 Return lRet
 
 /*/{Protheus.doc} MLTudOk
-Pós-validação do modelo (TudoOk): impede duplicidade de Liga+Bitola ativa
+Pós-validação do modelo (TudoOk): impede duplicidade de Liga+Bitola+Variante ativa
 /*/
 Static Function MLTudOk(oModel)
     Local lRet    := .T.
@@ -159,12 +160,13 @@ Static Function MLTudOk(oModel)
     Local cNum    := oMaster:GetValue("ZA1_NUM")
     Local cLiga   := oMaster:GetValue("ZA1_LIGA")
     Local cBitola := oMaster:GetValue("ZA1_BITOLA")
+    Local cVarian := oMaster:GetValue("ZA1_VARIAN")
     Local dVigenc := oMaster:GetValue("ZA1_VIGENC")
 
     If nOper == MODEL_OPERATION_INSERT .Or. nOper == MODEL_OPERATION_UPDATE
-        If MLExiste(cLiga, cBitola, cNum)
+        If MLExiste(cLiga, cBitola, cVarian, cNum)
             Help(" ", 1, "MLMONLIG", , "Já existe um monitoramento ATIVO para a Liga " + AllTrim(cLiga) + ;
-                 " / Bitola " + AllTrim(cBitola) + ".", 1, 0)
+                 " / Bitola " + AllTrim(cBitola) + " / Variante " + AllTrim(cVarian) + ".", 1, 0)
             lRet := .F.
         ElseIf dVigenc <= dDataBase
             // Vigência no passado ou hoje: o job suspenderia o monitoramento na próxima execução
@@ -176,9 +178,9 @@ Static Function MLTudOk(oModel)
 Return lRet
 
 /*/{Protheus.doc} MLExiste
-Verifica se já existe monitoramento ativo para a Liga+Bitola (exceto o próprio número)
+Verifica se já existe monitoramento ativo para a Liga+Bitola+Variante (exceto o próprio número)
 /*/
-Static Function MLExiste(cLiga, cBitola, cNum)
+Static Function MLExiste(cLiga, cBitola, cVarian, cNum)
     Local lExiste  := .F.
     Local aAreaZA1 := ZA1->(GetArea())
 
@@ -186,7 +188,9 @@ Static Function MLExiste(cLiga, cBitola, cNum)
     If ZA1->(DbSeek(xFilial("ZA1") + PadR(cLiga, TamSX3("ZA1_LIGA")[1]) + PadR(cBitola, TamSX3("ZA1_BITOLA")[1])))
         While !ZA1->(Eof()) .And. ZA1->(ZA1_FILIAL + ZA1_LIGA + ZA1_BITOLA) == ;
               xFilial("ZA1") + PadR(cLiga, TamSX3("ZA1_LIGA")[1]) + PadR(cBitola, TamSX3("ZA1_BITOLA")[1])
-            If ZA1->ZA1_NUM <> cNum .And. ZA1->ZA1_STATUS == "1"
+            // O índice 2 é Liga+Bitola: a Variante é comparada aqui
+            If ZA1->ZA1_NUM <> cNum .And. ZA1->ZA1_STATUS == "1" .And. ;
+               ZA1->ZA1_VARIAN == PadR(cVarian, TamSX3("ZA1_VARIAN")[1])
                 lExiste := .T.
                 Exit
             EndIf
@@ -213,7 +217,8 @@ User Function MLLIGSUS()
         Return Nil
     EndIf
 
-    cDescr := "Liga " + AllTrim(ZA1->ZA1_LIGA) + " / Bitola " + AllTrim(ZA1->ZA1_BITOLA)
+    cDescr := "Liga " + AllTrim(ZA1->ZA1_LIGA) + " / Bitola " + AllTrim(ZA1->ZA1_BITOLA) + ;
+              " / Variante " + AllTrim(ZA1->ZA1_VARIAN)
 
     If ZA1->ZA1_STATUS == "1"
         // ---------- SUSPENDER ----------
@@ -227,7 +232,7 @@ User Function MLLIGSUS()
 
     Else
         // ---------- REATIVAR ----------
-        If MLExiste(ZA1->ZA1_LIGA, ZA1->ZA1_BITOLA, ZA1->ZA1_NUM)
+        If MLExiste(ZA1->ZA1_LIGA, ZA1->ZA1_BITOLA, ZA1->ZA1_VARIAN, ZA1->ZA1_NUM)
             MsgStop("Não é possível reativar: já existe outro monitoramento ATIVO para " + cDescr + ".", "Monitoramento de Ligas")
             Return Nil
         EndIf
